@@ -68,6 +68,8 @@ describe("Navigation layout components", () => {
     expect(
       screen.getByText(/Avalie filmes, séries, animes, jogos e livros em um só lugar/i),
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explorar" })).toHaveAttribute("href", "/search");
+    expect(screen.getByRole("link", { name: "Créditos" })).toHaveAttribute("href", "/credits");
     expect(screen.getByRole("link", { name: "Login" })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Cadastro" })).toHaveAttribute("href", "/register");
   });

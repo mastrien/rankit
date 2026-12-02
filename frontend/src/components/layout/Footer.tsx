@@ -10,6 +10,12 @@ export function Footer() {
           <Link className="transition-colors hover:text-white" href="/">
             Início
           </Link>
+          <Link className="transition-colors hover:text-white" href="/search">
+            Explorar
+          </Link>
+          <Link className="transition-colors hover:text-white" href="/credits">
+            Créditos
+          </Link>
           <Link className="transition-colors hover:text-white" href="/login">
             Login
           </Link>
