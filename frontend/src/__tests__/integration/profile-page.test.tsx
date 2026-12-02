@@ -86,6 +86,77 @@ class FakeProfileRouterFetch {
         headers: { "Content-Type": "application/json" },
       });
     }
+    if (url.includes("/activity/")) {
+      return new Response(
+        JSON.stringify({
+          watched_count: 1,
+          reviews_count: 1,
+          watchlist_count: 2,
+          diary: [
+            {
+              id: 10,
+              created_at: "2026-12-01T10:00:00Z",
+              media: {
+                category: "movie",
+                external_id: "tt0468569",
+                universal_id: "movie_tt0468569",
+                title: "Batman: O Cavaleiro das Trevas",
+                poster_url: "/assets/banners/0.png",
+                release_year: "2008",
+              },
+            },
+          ],
+          reviews: [
+            {
+              id: 20,
+              author: { username: "alice", display_name: "Alice", icon_id: 0 },
+              media: {
+                category: "movie",
+                external_id: "tt0468569",
+                universal_id: "movie_tt0468569",
+                title: "Batman: O Cavaleiro das Trevas",
+                poster_url: "/assets/banners/0.png",
+                release_year: "2008",
+              },
+              quality: 7,
+              quality_label: "Perfeito",
+              text: "Clássico absoluto.",
+              created_at: "2026-12-01T10:00:00Z",
+              updated_at: "2026-12-01T10:00:00Z",
+            },
+          ],
+          watchlist: [
+            {
+              id: 30,
+              status: "watching",
+              updated_at: "2026-12-01T10:00:00Z",
+              media: {
+                category: "game",
+                external_id: "1942",
+                universal_id: "game_1942",
+                title: "The Witcher 3: Wild Hunt",
+                poster_url: "/assets/banners/6.png",
+                release_year: "2015",
+              },
+            },
+            {
+              id: 31,
+              status: "planned",
+              updated_at: "2026-12-01T10:00:00Z",
+              media: {
+                category: "book",
+                external_id: "dune-1",
+                universal_id: "book_dune-1",
+                title: "Duna",
+                poster_url: "",
+                release_year: "1965",
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
     return new Response(null, { status: 500 });
   };
 }
@@ -118,6 +189,16 @@ describe("ProfilePage", () => {
       "href",
       "/profile/edit",
     );
+
+    expect(await screen.findByText("Batman: O Cavaleiro das Trevas")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Avaliações \(1\)/i }));
+    expect(screen.getByText("Clássico absoluto.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Lista \(2\)/i }));
+    expect(screen.getByText("The Witcher 3: Wild Hunt")).toBeInTheDocument();
+    expect(screen.getByText("Consumindo")).toBeInTheDocument();
+    expect(screen.getByText("Quero ver")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Diário \(1\)/i }));
+    expect(screen.getByText("Batman: O Cavaleiro das Trevas")).toBeInTheDocument();
   });
 
   it("handles follow, unfollow, suggestions, and followers/following modals", async () => {
@@ -238,5 +319,21 @@ describe("ProfilePage", () => {
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("degrades ProfileActivitySection cleanly on error and shows empty tab states", async () => {
+    const client = new ApiClient(
+      "http://localhost:8000",
+      async () => new Response(null, { status: 500 }),
+    );
+    const { ProfileActivitySection } = await import("@/components/profile/ProfileActivitySection");
+
+    render(<ProfileActivitySection apiClient={client} username="alice" />);
+
+    expect(await screen.findByText("Nenhuma obra registrada no diário ainda.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Avaliações \(0\)/i }));
+    expect(screen.getByText("Nenhuma avaliação publicada ainda.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Lista \(0\)/i }));
+    expect(screen.getByText("Nenhuma obra na lista de desejos ainda.")).toBeInTheDocument();
   });
 });

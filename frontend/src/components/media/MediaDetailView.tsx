@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { MediaInteractionsPanel } from "@/components/media/MediaInteractionsPanel";
 import { ApiClient, ApiClientError } from "@/lib/api-client";
 import { fetchMediaDetail, MEDIA_CATEGORY_LABELS, type MediaDetail } from "@/lib/media-api";
 
@@ -133,12 +134,11 @@ export function MediaDetailView({ category, externalId, apiClient }: MediaDetail
         </div>
       </div>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
-        <h2 className="text-lg font-semibold text-white">Avaliações e diário</h2>
-        <p className="mt-1 text-sm text-zinc-400">
-          O registro de notas, resenhas e lista pessoal desta obra chega na próxima etapa.
-        </p>
-      </section>
+      <MediaInteractionsPanel
+        apiClient={client}
+        category={media.category}
+        externalId={media.external_id}
+      />
     </article>
   );
 }

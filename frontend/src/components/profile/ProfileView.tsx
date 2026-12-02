@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { FollowListModal } from "@/components/profile/FollowListModal";
 import { FollowSuggestionsCard } from "@/components/profile/FollowSuggestionsCard";
+import { ProfileActivitySection } from "@/components/profile/ProfileActivitySection";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { ApiClient, ApiClientError } from "@/lib/api-client";
 import {
@@ -160,12 +161,7 @@ export function ProfileView({ username, apiClient }: ProfileViewProps) {
         suggestions={suggestions}
       />
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
-        <h2 className="text-lg font-semibold text-white">Diário e avaliações</h2>
-        <p className="mt-1 text-sm text-zinc-400">
-          O catálogo de mídias vistas e reviews aparecerá aqui na próxima etapa.
-        </p>
-      </section>
+      <ProfileActivitySection apiClient={client} username={profile.username} />
 
       <FollowListModal
         isOpen={isModalOpen}
