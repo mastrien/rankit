@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SmoothButton from "@/components/smoothui/smooth-button";
 
-const DATA_PROVIDERS = [
+interface DataProviderCredit {
+  readonly name: string;
+  readonly scope: string;
+  readonly description: string;
+}
+
+const DATA_PROVIDERS: readonly DataProviderCredit[] = [
   {
     name: "TMDB",
     scope: "Filmes, Séries e Animes",
@@ -18,6 +25,21 @@ const DATA_PROVIDERS = [
     description: "Pesquisa de volumes literários, capas e avaliações editoriais.",
   },
 ];
+
+export const metadata: Metadata = {
+  title: "Créditos | Rankit",
+  description: "Atribuições das fontes externas de mídia e arquitetura do Rankit.",
+};
+
+function ProviderCreditCard({ provider }: { readonly provider: DataProviderCredit }) {
+  return (
+    <article className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5">
+      <h3 className="text-lg font-semibold text-white">{provider.name}</h3>
+      <p className="mt-0.5 text-xs font-medium text-orange-400">{provider.scope}</p>
+      <p className="mt-2 text-sm text-zinc-400">{provider.description}</p>
+    </article>
+  );
+}
 
 /** Public attribution and architecture credits page for Rankit. */
 export default function CreditsPage() {
@@ -37,14 +59,7 @@ export default function CreditsPage() {
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {DATA_PROVIDERS.map((provider) => (
-            <article
-              className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5"
-              key={provider.name}
-            >
-              <h3 className="text-lg font-semibold text-white">{provider.name}</h3>
-              <p className="mt-0.5 text-xs font-medium text-orange-400">{provider.scope}</p>
-              <p className="mt-2 text-sm text-zinc-400">{provider.description}</p>
-            </article>
+            <ProviderCreditCard key={provider.name} provider={provider} />
           ))}
         </div>
       </section>

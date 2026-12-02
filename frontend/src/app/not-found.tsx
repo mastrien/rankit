@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SmoothButton from "@/components/smoothui/smooth-button";
+
+export const metadata: Metadata = {
+  title: "Página não encontrada | Rankit",
+};
 
 /** Custom styled 404 route fallback for unknown Rankit paths. */
 export default function NotFound() {
