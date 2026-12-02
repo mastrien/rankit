@@ -10,7 +10,8 @@ test.describe("Home recent feed, credits, and custom 404", () => {
     await expect(page.getByRole("heading", { name: "IGDB" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Google Books" })).toBeVisible();
 
-    await page.goto("/rota-inexistente-rankit");
+    const notFoundResponse = await page.goto("/rota-inexistente-rankit");
+    expect(notFoundResponse?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
     await page.getByRole("link", { name: "Voltar ao início" }).click();
     await expect(page).toHaveURL("/");
