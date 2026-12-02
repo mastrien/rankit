@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CategoryShowcase } from "@/components/home/CategoryShowcase";
+import { RecentReviewsFeed } from "@/components/home/RecentReviewsFeed";
 import SiriOrb from "@/components/smoothui/siri-orb";
 import SmoothButton from "@/components/smoothui/smooth-button";
 
@@ -26,6 +27,9 @@ export default function HomePage() {
               </SmoothButton>
               <SmoothButton asChild size="lg" variant="outline">
                 <Link href="/login">Já tenho uma conta</Link>
+              </SmoothButton>
+              <SmoothButton asChild size="lg" variant="ghost">
+                <Link href="/search">Explorar catálogo</Link>
               </SmoothButton>
             </div>
           </div>
@@ -56,6 +60,8 @@ export default function HomePage() {
         </div>
         <CategoryShowcase />
       </section>
+
+      <RecentReviewsFeed />
     </div>
   );
 }
