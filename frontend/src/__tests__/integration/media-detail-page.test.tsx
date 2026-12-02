@@ -1,12 +1,25 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import MediaDetailPage from "@/app/media/[category]/[id]/page";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import { MediaDetailView } from "@/components/media/MediaDetailView";
 import { ApiClient, type FetchLike } from "@/lib/api-client";
 
 class FakeMediaDetailFetch {
   public call: FetchLike = async (input) => {
     const url = String(input);
+    if (url.includes("/api/v1/reviews/media/")) {
+      return new Response(
+        JSON.stringify({
+          seen: false,
+          watchlist_status: null,
+          views_count: 4,
+          self_review: null,
+          reviews: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
     if (url.includes("/missing/")) {
       return new Response(JSON.stringify({ detail: "Not found" }), {
         status: 404,
@@ -68,7 +81,11 @@ describe("MediaDetailPage", () => {
   it("renders cached detail with genres, score, and back link", async () => {
     const client = new ApiClient("http://localhost:8000", new FakeMediaDetailFetch().call);
 
-    render(<MediaDetailView apiClient={client} category="movie" externalId="tt0468569" />);
+    render(
+      <AuthProvider apiClient={client} skipInitialFetch>
+        <MediaDetailView apiClient={client} category="movie" externalId="tt0468569" />
+      </AuthProvider>,
+    );
 
     expect(
       await screen.findByRole("heading", { name: "Batman: O Cavaleiro das Trevas" }),
@@ -86,15 +103,25 @@ describe("MediaDetailPage", () => {
     const client = new ApiClient("http://localhost:8000", new FakeMediaDetailFetch().call);
 
     const { rerender } = render(
-      <MediaDetailView apiClient={client} category="book" externalId="sparse" />,
+      <AuthProvider apiClient={client} skipInitialFetch>
+        <MediaDetailView apiClient={client} category="book" externalId="sparse" />
+      </AuthProvider>,
     );
     expect(await screen.findByRole("heading", { name: "Obra Sem Metadados" })).toBeInTheDocument();
     expect(screen.getByText("Sinopse ainda não disponível.")).toBeInTheDocument();
 
-    rerender(<MediaDetailView apiClient={client} category="movie" externalId="missing" />);
+    rerender(
+      <AuthProvider apiClient={client} skipInitialFetch>
+        <MediaDetailView apiClient={client} category="movie" externalId="missing" />
+      </AuthProvider>,
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent("Obra não encontrada.");
 
-    rerender(<MediaDetailView apiClient={client} category="movie" externalId="boom" />);
+    rerender(
+      <AuthProvider apiClient={client} skipInitialFetch>
+        <MediaDetailView apiClient={client} category="movie" externalId="boom" />
+      </AuthProvider>,
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Não foi possível carregar os detalhes desta obra.",
     );

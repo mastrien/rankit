@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.profiles",
     "apps.media",
+    "apps.reviews",
 ]
 
 MIDDLEWARE = [
