@@ -128,6 +128,11 @@ def test_watchlist_mark_as_seen_reviews_and_activity_flow(
     assert len(recent.json()) == 2
     assert anon.get("/api/v1/reviews/recent/?limit=bad").status_code == 400
 
+    anon_cached = anon.get("/api/v1/reviews/media/movie/tt0468569/")
+    assert anon_cached.status_code == 200
+    assert anon_cached.json()["seen"] is False
+    assert len(anon_cached.json()["reviews"]) == 2
+
     # Clear review text/rating while keeping watched diary entry
     clear_review = client_alice.post(
         "/api/v1/reviews/media/movie/tt0468569/seen/",
